@@ -12,10 +12,16 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { TransactionForm } from './transaction-form';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export function AppHeader() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   return (
     <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
@@ -24,25 +30,27 @@ export function AppHeader() {
         <h1 className="text-xl font-bold text-foreground/90">Rineth Budget Tracker</h1>
       </div>
       <div className="ml-auto">
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetTrigger asChild>
-            <Button size="sm" className="gap-1">
-              <PlusCircle className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Add Transaction
-              </span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent>
-            <SheetHeader>
-              <SheetTitle>Add a New Transaction</SheetTitle>
-              <SheetDescription>
-                Enter the details of your income or expense.
-              </SheetDescription>
-            </SheetHeader>
-            <TransactionForm setSheetOpen={setSheetOpen} />
-          </SheetContent>
-        </Sheet>
+        {isClient && (
+          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+            <SheetTrigger asChild>
+              <Button size="sm" className="gap-1">
+                <PlusCircle className="h-4 w-4" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  Add Transaction
+                </span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Add a New Transaction</SheetTitle>
+                <SheetDescription>
+                  Enter the details of your income or expense.
+                </SheetDescription>
+              </SheetHeader>
+              <TransactionForm setSheetOpen={setSheetOpen} />
+            </SheetContent>
+          </Sheet>
+        )}
       </div>
     </header>
   );
