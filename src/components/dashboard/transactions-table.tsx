@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -31,13 +32,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount);
-};
+import { useCurrency } from '@/context/currency-context';
+import { formatCurrency } from '@/lib/utils';
 
 const DeleteButton = ({ id }: { id: string }) => {
   const deleteActionWithId = deleteTransactionAction.bind(null, id);
@@ -68,6 +64,7 @@ const DeleteButton = ({ id }: { id: string }) => {
 
 
 export function TransactionsTable({ transactions }: { transactions: Transaction[] }) {
+  const { currency } = useCurrency();
   return (
     <Card>
       <CardHeader>
@@ -127,7 +124,7 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
                         t.type === 'income' ? 'text-green-600' : 'text-foreground'
                       }`}
                     >
-                      {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
+                      {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount, currency)}
                     </TableCell>
                      <TableCell className="text-right">
                        <DeleteButton id={t.id} />

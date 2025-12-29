@@ -1,5 +1,10 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowDownCircle, ArrowUpCircle, Scale } from 'lucide-react';
+import { useCurrency } from '@/context/currency-context';
+import { formatCurrency } from '@/lib/utils';
+
 
 interface KpiCardsProps {
   totalIncome: number;
@@ -7,14 +12,10 @@ interface KpiCardsProps {
   balance: number;
 }
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount);
-};
 
 export function KpiCards({ totalIncome, totalExpenses, balance }: KpiCardsProps) {
+  const { currency } = useCurrency();
+
   return (
     <div className="grid gap-4 md:grid-cols-3 md:gap-8">
       <Card className="hover:shadow-md transition-shadow duration-300">
@@ -23,7 +24,7 @@ export function KpiCards({ totalIncome, totalExpenses, balance }: KpiCardsProps)
           <ArrowUpCircle className="h-4 w-4 text-green-500" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrency(totalIncome)}</div>
+          <div className="text-2xl font-bold">{formatCurrency(totalIncome, currency)}</div>
         </CardContent>
       </Card>
       <Card className="hover:shadow-md transition-shadow duration-300">
@@ -32,7 +33,7 @@ export function KpiCards({ totalIncome, totalExpenses, balance }: KpiCardsProps)
           <ArrowDownCircle className="h-4 w-4 text-red-500" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrency(totalExpenses)}</div>
+          <div className="text-2xl font-bold">{formatCurrency(totalExpenses, currency)}</div>
         </CardContent>
       </Card>
       <Card className="hover:shadow-md transition-shadow duration-300">
@@ -42,7 +43,7 @@ export function KpiCards({ totalIncome, totalExpenses, balance }: KpiCardsProps)
         </CardHeader>
         <CardContent>
           <div className={`text-2xl font-bold ${balance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-            {formatCurrency(balance)}
+            {formatCurrency(balance, currency)}
           </div>
           <p className="text-xs text-muted-foreground">
             {balance >= 0 ? 'Surplus' : 'Deficit'}

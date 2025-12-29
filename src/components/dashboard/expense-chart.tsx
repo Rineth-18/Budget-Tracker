@@ -19,19 +19,15 @@ import {
 } from '@/components/ui/chart';
 import type { Transaction } from '@/lib/types';
 import { useMemo } from 'react';
+import { useCurrency } from '@/context/currency-context';
+import { formatCurrency } from '@/lib/utils';
 
 interface ExpenseChartProps {
   expenses: Transaction[];
 }
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount);
-};
-
 export function ExpenseChart({ expenses }: ExpenseChartProps) {
+  const { currency } = useCurrency();
   const { chartData, totalExpenses } = useMemo(() => {
     if (!expenses || expenses.length === 0) {
       return { chartData: [], totalExpenses: 0 };
@@ -105,7 +101,7 @@ export function ExpenseChart({ expenses }: ExpenseChartProps) {
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex items-center gap-2 font-medium leading-none">
-          Total spent this period: {formatCurrency(totalExpenses)}
+          Total spent this period: {formatCurrency(totalExpenses, currency)}
           <TrendingUp className="h-4 w-4" />
         </div>
       </CardFooter>
