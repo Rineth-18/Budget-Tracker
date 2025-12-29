@@ -3,7 +3,7 @@
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { CalendarIcon, Loader2 } from 'lucide-react';
+import { CalendarIcon, Loader2, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -66,15 +66,23 @@ export function TransactionForm({ setSheetOpen }: { setSheetOpen: (open: boolean
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsSubmitting(true);
     const formData = new FormData();
-    Object.entries(data).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
-        if (key === 'date') {
-          formData.append(key, (value as Date).toISOString());
-        } else {
-          formData.append(key, value.toString());
+    
+    // Manually format the date to a string that the server action can parse.
+    // This is a workaround to avoid issues with date objects in server actions.
+    const dataWithFormattedDate = {
+      ...data,
+      date: format(data.date, 'yyyy-MM-dd'),
+    };
+    
+    Object.entries(dataWithFormattedDate).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+            formData.append(key, value.toString());
         }
-      }
     });
+    
+    if (data.type === 'income' && !data.category) {
+        formData.delete('category');
+    }
 
     const result = await addTransactionAction(formData);
 
@@ -147,7 +155,7 @@ export function TransactionForm({ setSheetOpen }: { setSheetOpen: (open: boolean
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full pl-3 text-left font-normal",
+                        "w-full pl-3 text-left font-normal hover:bg-muted/80",
                         !field.value && "text-muted-foreground"
                       )}
                     >
@@ -234,8 +242,12 @@ export function TransactionForm({ setSheetOpen }: { setSheetOpen: (open: boolean
         />
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          Add Transaction
+          {isSubmitting ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <PlusCircle className="mr-2 h-4 w-4" />
+          )}
+          {isSubmitting ? 'Adding...' : 'Add Transaction'}
         </Button>
       </form>
     </Form>
