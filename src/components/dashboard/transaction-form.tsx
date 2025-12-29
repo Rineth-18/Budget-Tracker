@@ -54,7 +54,7 @@ export function TransactionForm({ setSheetOpen }: { setSheetOpen: (open: boolean
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: 'expense',
-      amount: undefined,
+      amount: '' as any, // Prevent uncontrolled to controlled error
       date: new Date(),
       description: '',
       frequency: 'one-time',
