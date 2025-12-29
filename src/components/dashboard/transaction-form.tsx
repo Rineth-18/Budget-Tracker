@@ -54,7 +54,7 @@ export function TransactionForm({ setSheetOpen }: { setSheetOpen: (open: boolean
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: 'expense',
-      amount: 0,
+      amount: undefined,
       date: new Date(),
       description: '',
       frequency: 'one-time',
@@ -66,16 +66,11 @@ export function TransactionForm({ setSheetOpen }: { setSheetOpen: (open: boolean
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsSubmitting(true);
     const formData = new FormData();
-    
-    // Manually format the date to a string that the server action can parse.
-    // This is a workaround to avoid issues with date objects in server actions.
-    const dataWithFormattedDate = {
-      ...data,
-      date: format(data.date, 'yyyy-MM-dd'),
-    };
-    
-    Object.entries(dataWithFormattedDate).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
+        
+    Object.entries(data).forEach(([key, value]) => {
+        if (key === 'date' && value instanceof Date) {
+            formData.append(key, format(value, 'yyyy-MM-dd'));
+        } else if (value !== undefined && value !== null) {
             formData.append(key, value.toString());
         }
     });
@@ -90,14 +85,14 @@ export function TransactionForm({ setSheetOpen }: { setSheetOpen: (open: boolean
       toast({ title: "Success", description: result.message });
       setSheetOpen(false);
     } else {
-      toast({ variant: "destructive", title: "Error", description: result.message });
+      toast({ variant: "destructive", title: "Error", description: result.message, errors: result.errors });
     }
     setIsSubmitting(false);
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 md:space-y-6 py-4">
         <FormField
           control={form.control}
           name="type"

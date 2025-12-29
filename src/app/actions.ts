@@ -7,7 +7,6 @@ import { BaseTransactionSchema, TransactionSchema } from '@/lib/types';
 import { predictFutureExpenses } from '@/ai/flows/predict-future-expenses';
 import type { PredictFutureExpensesOutput } from '@/ai/flows/predict-future-expenses';
 
-// The base schema for a transaction from the form, before it has an ID or a final date object.
 const AddTransactionFormSchema = BaseTransactionSchema.pick({
     type: true,
     amount: true,
@@ -55,6 +54,7 @@ export async function deleteTransactionAction(id: string) {
         revalidatePath('/');
         return { success: true, message: 'Transaction deleted successfully.' };
     } catch (error) {
+        console.error('Failed to delete transaction', error);
         return { success: false, message: 'Failed to delete transaction.' };
     }
 }

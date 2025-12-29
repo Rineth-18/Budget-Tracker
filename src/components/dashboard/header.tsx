@@ -28,7 +28,7 @@ export function AppHeader() {
        <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
         <div className="flex items-center gap-2">
             <AppLogo />
-            <h1 className="text-xl font-bold text-foreground/90">Rineth Budget Tracker</h1>
+            <h1 className="text-lg md:text-xl font-bold text-foreground/90">Rineth Budget Tracker</h1>
         </div>
       </header>
     )
@@ -39,9 +39,9 @@ export function AppHeader() {
     <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
       <div className="flex items-center gap-2">
         <AppLogo />
-        <h1 className="text-xl font-bold text-foreground/90">Rineth Budget Tracker</h1>
+        <h1 className="text-lg md:text-xl font-bold text-foreground/90">Rineth Budget Tracker</h1>
       </div>
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-2 md:gap-4">
         <CurrencySelector />
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
