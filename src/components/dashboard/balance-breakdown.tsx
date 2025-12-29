@@ -13,24 +13,32 @@ type Period = 'weekly' | 'bi-monthly' | 'monthly';
 
 const filterTransactionsByPeriod = (transactions: Transaction[], period: Period): Transaction[] => {
   const now = new Date();
+  let start: Date;
+  let end: Date = now;
+
   switch (period) {
     case 'weekly': {
-      const start = startOfWeek(now, { weekStartsOn: 1 });
-      const end = endOfWeek(now, { weekStartsOn: 1 });
-      return transactions.filter(t => t.date >= start && t.date <= end);
+      start = startOfWeek(now, { weekStartsOn: 1 });
+      end = endOfWeek(now, { weekStartsOn: 1 });
+      break;
     }
     case 'bi-monthly': {
-        const start = subDays(now, 15);
-        return transactions.filter(t => t.date >= start && t.date <= now);
+      start = subDays(now, 15);
+      break;
     }
     case 'monthly': {
-      const start = startOfMonth(now);
-      const end = endOfMonth(now);
-      return transactions.filter(t => t.date >= start && t.date <= end);
+      start = startOfMonth(now);
+      end = endOfMonth(now);
+      break;
     }
     default:
       return transactions;
   }
+  
+  return transactions.filter(t => {
+      const transactionDate = new Date(t.date);
+      return transactionDate >= start && transactionDate <= end;
+  });
 };
 
 const BreakdownDisplay = ({ transactions, period }: { transactions: Transaction[], period: Period }) => {
@@ -39,7 +47,7 @@ const BreakdownDisplay = ({ transactions, period }: { transactions: Transaction[
     const { totalIncome, totalExpenses, balance } = getSummary(filteredTransactions);
 
     return (
-        <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="grid grid-cols-3 gap-4 text-center pt-4">
             <div>
                 <p className="text-sm text-muted-foreground">Income</p>
                 <p className="text-lg font-bold text-green-500">{formatCurrency(totalIncome, currency)}</p>
@@ -70,7 +78,7 @@ export default function BalanceBreakdown({ transactions }: { transactions: Trans
                 <Tabs defaultValue={period} onValueChange={(value) => setPeriod(value as Period)} className="w-full">
                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="weekly">Weekly</TabsTrigger>
-                        <TabsTrigger value="bi-monthly">Bi-Monthly</TabsTrigger>
+                        <TabsTrigger value="bi-monthly">Last 15 Days</TabsTrigger>
                         <TabsTrigger value="monthly">Monthly</TabsTrigger>
                     </TabsList>
                     <TabsContent value="weekly">
