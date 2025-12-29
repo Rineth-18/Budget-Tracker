@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const TransactionFrequencies = ['one-time', 'daily', 'weekly', 'monthly', 'yearly'] as const;
+export const TransactionFrequencies = ['one-time', 'daily', 'weekly', 'bi-monthly', 'monthly', 'yearly'] as const;
 export type TransactionFrequency = (typeof TransactionFrequencies)[number];
 
 export const ExpenseCategories = ['groceries', 'rent', 'entertainment', 'transport', 'utilities', 'other'] as const;
