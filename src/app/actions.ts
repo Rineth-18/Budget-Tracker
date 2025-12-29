@@ -15,7 +15,7 @@ const AddTransactionFormSchema = BaseTransactionSchema.pick({
     frequency: true,
     category: true,
 }).extend({
-  date: z.string().min(1, "Date is required"),
+  date: z.date(),
 }).refine(data => data.type === 'income' || !!data.category, {
   message: 'Category is required for expenses.',
   path: ['category'],
@@ -34,6 +34,10 @@ export async function addTransactionAction(formData: FormData) {
     // Zod would fail this, so we remove it if it's empty. The refine check will pass.
     if (data.type === 'income' && data.category === '') {
         delete data.category;
+    }
+    
+    if (data.date) {
+        data.date = new Date(data.date as string);
     }
 
     const validatedData = AddTransactionFormSchema.parse(data);

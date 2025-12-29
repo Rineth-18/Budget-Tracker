@@ -63,12 +63,11 @@ export const getTransactions = async (): Promise<Transaction[]> => {
   return transactions.sort((a, b) => b.date.getTime() - a.date.getTime());
 };
 
-export const addTransaction = async (transactionData: Omit<Transaction, 'id' | 'date'> & { date: string }): Promise<Transaction> => {
+export const addTransaction = async (transactionData: Omit<Transaction, 'id'>): Promise<Transaction> => {
   await new Promise(resolve => setTimeout(resolve, 50));
   const newTransaction: Transaction = {
     ...transactionData,
     id: Date.now().toString(),
-    date: new Date(transactionData.date),
   };
   const validatedTransaction = TransactionSchema.parse(newTransaction);
   transactions.push(validatedTransaction);
